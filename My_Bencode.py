@@ -23,33 +23,27 @@ class Decoder:
                     return l, rest
                 else:
                     return {i: j for i, j in zip(l[::2], l[1::2])}, rest
-            elif 
+            # TODO: make elif for string format
+            else:
+                raise ValueError("Incorrect Input, check start index")
 
         print(type(bstr), '\n')
         print(bstr[:700], '\n\n')
         current, rest = __recursive_decode__(bstr)
-
-
-'''    def decode_first(s):
-        elif any(s.startswith(i.encode()) for i in string.digits):
+        if rest:
+            raise ValueError('Incorrect Input. Check text format in torrent file')
+        return current
+        
+'''     elif any(s.startswith(i.encode()) for i in string.digits):
             m = re.match(b"(\\d+):", s)
             length = int(m.group(1))
             rest_i = m.span()[1]
             start = rest_i
             end = rest_i + length
-            return s[start:end], s[end:]
-        else:
-            raise ValueError("Malformed input.")
-
-    if isinstance(s, str):
-        s = s.encode("ascii")
-
-    ret, rest = decode_first(s)
-    if rest:
-        raise ValueError("Malformed input.")
-    return ret'''
+            return s[start:end], s[end:]'''
             
 
 with open('.\\resources\\Adobe-Photoshop-2025.torrent', 'rb') as file:
     data = file.read()
     Decoder(data).decode(data)
+    
