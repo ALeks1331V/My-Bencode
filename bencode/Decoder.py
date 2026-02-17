@@ -18,16 +18,16 @@ class Decoder:
     def _decode_string(self,  data):
         match = self._STRING_LENGTH_PATTERN.match(data)
         if not match:
-            raise ValueError(f"Некорректная строка (отсутствует длина): {data[:20]!r}")
+            raise ValueError(f"Incoorect input string (no length): {data[:20]!r}")
 
         length = int(match.group(1))
         if length < 0:
-            raise ValueError(f"Длина строки не может быть отрицательной: {length}")
+            raise ValueError(f"The string length cannot be negative: {length}")
 
         start = match.end()
         end = start + length
         if end > len(data):
-            raise ValueError(f"Недостаточно данных для строки длиной {length} байт")
+            raise ValueError(f"Not enough data for a string of length {length} bytes")
 
         return data[start:end], data[end:]
 
@@ -37,11 +37,11 @@ class Decoder:
 
         while not rest.startswith(self._END):
             if not rest:
-                raise ValueError("Неожиданный конец данных при декодировании списка")
+                raise ValueError("Unexpected end of data while decoding list")
             element, rest = self._decode_next(rest)
             elements.append(element)
 
-        return elements, rest[1:]  # Пропускаем 'e'
+        return elements, rest[1:]  
 
     def _decode_dict(self,  data):
         items = []
@@ -50,24 +50,23 @@ class Decoder:
 
         while not rest.startswith(self._END):
             if not rest:
-                raise ValueError("Неожиданный конец данных при декодировании словаря")
+                raise ValueError("Unexpected end of data while decoding dictionary")
             
-            # Ключ должен быть строкой
             if not rest[:1].isdigit():
-                raise ValueError(f"Ключ словаря должен быть строкой, получено: {rest[:20]!r}")
+                raise ValueError(f"Dictionary key must be a string, got: {rest[:20]!r}")
             
             key, rest = self._decode_string(rest)
             if not isinstance(key, bytes):
-                raise ValueError(f"Ключ словаря должен быть байтовой строкой, получен тип: {type(key)}")
+                raise ValueError(f"The dictionary key must be a byte string, the resulting type is: {type(key)}")
 
             value, rest = self._decode_next(rest)
             items.append((key, value))
 
-        return dict(items), rest[1:]  # Пропускаем 'e'
+        return dict(items), rest[1:]  
 
     def _decode_next(self,  data):
         if not data:
-            raise ValueError("Пустые входные данные")
+            raise ValueError("Empty input data")
 
         first_byte = data[:1]
 
@@ -80,31 +79,22 @@ class Decoder:
         elif first_byte.isdigit():
             return self._decode_string(data)
         else:
-            raise ValueError(f"Неизвестный тип данных: {first_byte!r} в {data[:20]!r}")
+            raise ValueError(f"Unknown data type: {first_byte!r} in {data[:20]!r}")
 
     def decode(self, bstr: bytes):
         if not isinstance(bstr, bytes):
-            raise TypeError(f"Ожидались bytes, получено {type(bstr).__name__}")
+            raise TypeError(f"Expected bytes, got {type(bstr).__name__}")
 
         if not bstr:
-            raise ValueError("Пустая входная строка")
+            raise ValueError("Empty input string")
 
         result, rest = self._decode_next(bstr)
         
         if rest:
-            raise ValueError(
-                f"Обнаружены лишние данные после декодирования: {rest[:30]!r}"
-            )
+            raise ValueError(f"Extra data found after decoding: {rest[:30]!r}")
         
         return result
 
-if __name__ == '__main__':
-    with open('.\\resources\\Adobe-Photoshop-2025.torrent', 'rb') as file:
-        data = file.read()
-        a = Decoder()
-        result = a.decode(data)
-        print('\nMy Result\n')
-        print(result)
-
-
-
+def decode(bstr):
+    decoder = Decoder()
+    return decoder.decode(bstr)
